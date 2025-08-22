@@ -1,0 +1,5 @@
+package com.valcare.springboot.model;
+
+public class Floor {
+
+}

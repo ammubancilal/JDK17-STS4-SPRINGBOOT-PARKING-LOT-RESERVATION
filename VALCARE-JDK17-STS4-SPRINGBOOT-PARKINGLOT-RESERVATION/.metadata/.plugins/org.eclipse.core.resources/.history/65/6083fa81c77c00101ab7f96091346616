@@ -1,0 +1,28 @@
+package com.valcare.springboot.controller;
+
+import java.util.List;
+
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.valcare.springboot.model.Floor;
+import com.valcare.springboot.service.FloorService;
+
+@RestController
+@RequestMapping("/floors")
+public class FloorController {
+	
+	private final FloorService floorService;
+
+    public FloorController(FloorService floorService) {
+        this.floorService = floorService;
+    }
+
+    @GetMapping
+    public List<Floor> getAllFloors() {
+        return floorService.getAllFloors();
+    }
+	
+
+}

@@ -1,0 +1,59 @@
+package com.valcare.parkinglot.dto;
+
+import java.time.LocalDateTime;
+
+public class ReservationRequest {
+	
+	
+	
+	
+	private Long slotId;
+    private Long vehicleTypeId;
+    private String reservVehicleNumber;
+    private String reservVehicleType;
+    private LocalDateTime reservStartTime;
+    private LocalDateTime reservEndTime;
+	public Long getSlotId() {
+		return slotId;
+	}
+	public void setSlotId(Long slotId) {
+		this.slotId = slotId;
+	}
+	public Long getVehicleTypeId() {
+		return vehicleTypeId;
+	}
+	public void setVehicleTypeId(Long vehicleTypeId) {
+		this.vehicleTypeId = vehicleTypeId;
+	}
+	public String getReservVehicleNumber() {
+		return reservVehicleNumber;
+	}
+	public void setReservVehicleNumber(String reservVehicleNumber) {
+		this.reservVehicleNumber = reservVehicleNumber;
+	}
+	public String getReservVehicleType() {
+		return reservVehicleType;
+	}
+	public void setReservVehicleType(String reservVehicleType) {
+		this.reservVehicleType = reservVehicleType;
+	}
+	public LocalDateTime getReservStartTime() {
+		return reservStartTime;
+	}
+	public void setReservStartTime(LocalDateTime reservStartTime) {
+		this.reservStartTime = reservStartTime;
+	}
+	public LocalDateTime getReservEndTime() {
+		return reservEndTime;
+	}
+	public void setReservEndTime(LocalDateTime reservEndTime) {
+		this.reservEndTime = reservEndTime;
+	}
+	@Override
+	public String toString() {
+		return "ReservationRequest [slotId=" + slotId + ", vehicleTypeId=" + vehicleTypeId + ", reservVehicleNumber="
+				+ reservVehicleNumber + ", reservVehicleType=" + reservVehicleType + ", reservStartTime="
+				+ reservStartTime + ", reservEndTime=" + reservEndTime + "]";
+	}
+
+}

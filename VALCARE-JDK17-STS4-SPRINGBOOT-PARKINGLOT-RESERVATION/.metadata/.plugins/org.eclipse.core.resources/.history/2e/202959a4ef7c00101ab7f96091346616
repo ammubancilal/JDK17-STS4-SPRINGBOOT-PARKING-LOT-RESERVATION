@@ -1,0 +1,5 @@
+package com.valcare.parkinglot.model;
+
+public class Slot {
+
+}

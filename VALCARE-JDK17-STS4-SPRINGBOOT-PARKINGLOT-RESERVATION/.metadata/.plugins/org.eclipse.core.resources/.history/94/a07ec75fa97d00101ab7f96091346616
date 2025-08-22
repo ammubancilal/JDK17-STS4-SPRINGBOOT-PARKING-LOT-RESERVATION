@@ -1,0 +1,20 @@
+package com.valcare.parkinglot.service;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+
+import com.valcare.parkinglot.model.Slot;
+
+public interface SlotService {
+	 Slot createSlot(Slot slot);
+	    Slot updateSlot(Long slotId, Slot slotDetails);
+	    void deleteSlot(Long slotId);
+	    Optional<Slot> getSlotById(Long slotId);
+	    List<Slot> getAllSlots();
+	    
+	    //List the available slots
+	    List<Slot> getAvailableSlots(LocalDateTime requestedStart, LocalDateTime requestedEnd);
+	    
+
+}

@@ -1,0 +1,31 @@
+package com.valcare.parkinglot.repository;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
+
+import com.valcare.parkinglot.model.Slot;
+
+@Repository
+public interface SlotRepository  extends JpaRepository<Slot, Long> {
+	
+	//Find available slots
+	@Query("SELECT s FROM Slot s WHERE s.isActive = true " +
+	           "AND s.id NOT IN (" +
+	           "   SELECT r.slot.id FROM Reservation r " +
+	           "   WHERE r.reservStartTime < :requestedEnd " +
+	           "   AND r.reservEndTime > :requestedStart" +
+	           ") " +
+	           "ORDER BY s.slotNumber")
+	    List<Slot> findAvailableSlots(
+	            @Param("requestedStart") LocalDateTime requestedStart,
+	            @Param("requestedEnd") LocalDateTime requestedEnd);
+	
+	
+	
+
+}

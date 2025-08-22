@@ -1,0 +1,47 @@
+package com.valcare.springboot.service;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.stereotype.Service;
+
+import com.valcare.springboot.model.Floor;
+import com.valcare.springboot.repository.FloorRepository;
+
+@Service
+public class FloorService {
+	
+	private final FloorRepository floorRepository;
+
+    public FloorService(FloorRepository floorRepository) {
+        this.floorRepository = floorRepository;
+    }
+
+    public List<Floor> getAllFloors() {
+        return floorRepository.findAll();
+    }
+
+    public Optional<Floor> getFloorById(Long id) {
+        return floorRepository.findById(id);
+    }
+
+    public Floor addFloor(Floor floor) {
+        return floorRepository.save(floor);
+    }
+
+    public Floor updateFloor(Long id, Floor updatedFloor) {
+        return floorRepository.findById(id)
+                .map(existingFloor -> {
+                    existingFloor.setFloorNumber(updatedFloor.getFloorNumber());
+                    existingFloor.setTotalSlots(updatedFloor.getTotalSlots());
+                    existingFloor.setAvailableSlots(updatedFloor.getAvailableSlots());
+                    return floorRepository.save(existingFloor);
+                })
+                .orElseThrow(() -> new RuntimeException("Floor not found with id " + id));
+    }
+
+    public void deleteFloor(Long id) {
+        floorRepository.deleteById(id);
+    }
+
+}

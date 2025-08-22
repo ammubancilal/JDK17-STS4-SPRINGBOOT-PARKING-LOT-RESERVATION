@@ -1,0 +1,75 @@
+package com.valcare.parkinglot.service;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+
+import com.valcare.parkinglot.model.Reservation;
+import com.valcare.parkinglot.model.Slot;
+import com.valcare.parkinglot.model.VehicleType;
+import com.valcare.parkinglot.repository.ReservationRepository;
+import com.valcare.parkinglot.repository.SlotRepository;
+import com.valcare.parkinglot.repository.VehicleTypeRepository;
+
+import ch.qos.logback.core.util.Duration;
+
+@Service
+public class ReservationServiceImpl implements ReservationService{
+	
+	
+	
+	private final ReservationRepository reservationRepository;
+    private final SlotRepository slotRepository;
+    private final VehicleTypeRepository vehicleTypeRepository;
+
+    public ReservationServiceImpl(ReservationRepository reservationRepository,
+                                  SlotRepository slotRepository,
+                                  VehicleTypeRepository vehicleTypeRepository) {
+        this.reservationRepository = reservationRepository;
+        this.slotRepository = slotRepository;
+        this.vehicleTypeRepository = vehicleTypeRepository;
+    }
+
+	@Override
+	public Reservation reserveSlot(Reservation reservationRequest) {
+		 Long slotId = reservationRequest.getSlot().getSlotId();
+	        LocalDateTime startTime = reservationRequest.getReservStartTime();
+	        LocalDateTime endTime = reservationRequest.getReservEndTime();
+
+	        // 1. Check slot existence
+	        Slot slot = slotRepository.findById(slotId)
+	                .orElseThrow(() -> new RuntimeException("Slot not found"));
+
+	        // 2. Check overlapping reservations
+	        List<Reservation> overlaps = reservationRepository.findOverlappingReservations(slotId, startTime, endTime);
+	        if (!overlaps.isEmpty()) {
+	            throw new RuntimeException("Slot is already reserved for this time range");
+	        }
+
+	        // 3. Calculate duration (round up hours)
+	        long minutes = Duration.between(startTime, endTime).toMinutes();
+	        int hours = (int) Math.ceil(minutes / 60.0);
+
+	        // 4. Fetch rate from VehicleType table
+	        VehicleType vehicleType = vehicleTypeRepository.findByName(reservationRequest.getReservVehicleType())
+	                .orElseThrow(() -> new RuntimeException("Vehicle type not supported"));
+
+	        BigDecimal totalCost = vehicleType.getRatePerHour().multiply(BigDecimal.valueOf(hours));
+
+	        // 5. Fill reservation fields
+	        reservationRequest.setSlot(slot);
+	        reservationRequest.setReservTotalHours(hours);
+	        reservationRequest.setReservTotalCost(totalCost);
+	        reservationRequest.setReservStatus(com.example.parking.model.ReservationStatus.BOOKED);
+	        reservationRequest.setReservCreatedAt(LocalDateTime.now());
+
+	        // 6. Save
+	        return reservationRepository.save(reservationRequest);
+	}
+	
+	
+	
+
+}

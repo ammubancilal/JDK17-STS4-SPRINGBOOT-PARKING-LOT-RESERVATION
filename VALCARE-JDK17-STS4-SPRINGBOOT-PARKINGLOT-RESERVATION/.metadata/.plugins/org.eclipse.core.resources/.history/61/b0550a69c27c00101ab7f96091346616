@@ -1,0 +1,5 @@
+package com.valcare.springboot.service;
+
+public interface FloorService {
+
+}

@@ -1,0 +1,21 @@
+package com.valcare.parkinglot.model;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+
+@Entity
+public class ParkingSlot {
+	
+	 @Id
+	    @GeneratedValue(strategy = GenerationType.IDENTITY)
+	    private Long id;
+
+	    private String slotName;
+
+	    private int totalSlots;
+
+	    private int availableSlots;
+
+}

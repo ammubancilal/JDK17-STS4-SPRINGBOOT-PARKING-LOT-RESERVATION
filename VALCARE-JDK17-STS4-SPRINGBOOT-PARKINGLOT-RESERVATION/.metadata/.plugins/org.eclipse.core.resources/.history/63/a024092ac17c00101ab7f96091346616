@@ -1,0 +1,5 @@
+package com.valcare.springboot.repository;
+
+public interface FloorRepository {
+
+}

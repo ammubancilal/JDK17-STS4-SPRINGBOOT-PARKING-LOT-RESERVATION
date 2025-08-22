@@ -1,0 +1,9 @@
+package com.valcare.parkinglot.service;
+
+public class VehicleTypeServiceImpl  implements VehicleTypeService {
+	
+	
+	@Autowired
+    private VehicleTypeRepository vehicleTypeRepository;
+
+}

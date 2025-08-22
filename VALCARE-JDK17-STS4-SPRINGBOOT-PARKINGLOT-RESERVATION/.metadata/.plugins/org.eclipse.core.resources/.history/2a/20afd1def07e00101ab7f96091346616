@@ -1,0 +1,5 @@
+package com.valcare.parkinglot.repository;
+
+public interface ParkingSlotRepository extends JpaRepository<ParkingSlot, Long>{
+
+}

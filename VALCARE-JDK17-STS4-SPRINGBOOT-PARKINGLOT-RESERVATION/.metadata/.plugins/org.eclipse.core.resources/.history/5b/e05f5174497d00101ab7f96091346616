@@ -1,0 +1,76 @@
+package com.valcare.parkinglot.service;
+
+import java.math.BigDecimal;
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.valcare.parkinglot.dto.ReservationRequest;
+import com.valcare.parkinglot.model.Reservation;
+import com.valcare.parkinglot.model.ReservationStatus;
+import com.valcare.parkinglot.model.Slot;
+import com.valcare.parkinglot.model.VehicleType;
+import com.valcare.parkinglot.repository.ReservationRepository;
+import com.valcare.parkinglot.repository.SlotRepository;
+import com.valcare.parkinglot.repository.VehicleTypeRepository;
+
+@Service
+public class ReservationServiceImpl implements ReservationService {
+
+    @Autowired
+    private ReservationRepository reservationRepository;
+
+    @Autowired
+    private SlotRepository slotRepository;
+
+    @Autowired
+    private VehicleTypeRepository vehicleTypeRepository;
+
+    @Override
+    public Reservation reserveSlot(ReservationRequest request) {
+
+        // ✅ Check if slot exists
+        Slot slot = slotRepository.findById(request.getSlotId())
+                .orElseThrow(() -> new RuntimeException("Slot not found with ID: " + request.getSlotId()));
+
+        // ✅ Check availability (no overlapping reservations for that slot)
+        List<Reservation> existingReservations =
+                (List<Reservation>) reservationRepository.existsBySlotAndReservStartTimeLessThanEqualAndReservEndTimeGreaterThanEqual(
+		        slot, request.getReservEndTime(), request.getReservStartTime());
+
+        if (!existingReservations.isEmpty()) {
+            throw new RuntimeException("Slot already reserved in the given time range!");
+        }
+
+        // ✅ Fetch VehicleType (dynamic rate)
+        VehicleType vehicleType = vehicleTypeRepository.findByVehicletypName(request.getReservVehicleType())
+                .orElseThrow(() -> new RuntimeException("Vehicle type not found: " + request.getReservVehicleType()));
+
+        // ✅ Calculate hours (round up partial hours)
+        long totalHours = Duration.between(request.getReservStartTime(), request.getReservEndTime()).toHours();
+        if (Duration.between(request.getReservStartTime(), request.getReservEndTime()).toMinutesPart() > 0) {
+            totalHours++; // round up if partial hour
+        }
+
+        // ✅ Calculate total cost
+        BigDecimal totalCost = vehicleType.getVehicletypRatePerHour()
+                .multiply(BigDecimal.valueOf(totalHours));
+
+        // ✅ Save reservation
+        Reservation reservation = new Reservation();
+        reservation.setSlot(slot);
+        reservation.setReservVehicleNumber(request.getReservVehicleNumber());
+        reservation.setReservVehicleType(request.getReservVehicleType());
+        reservation.setReservStartTime(request.getReservStartTime());
+        reservation.setReservEndTime(request.getReservEndTime());
+        reservation.setReservTotalHours((int) totalHours);
+        reservation.setReservTotalCost(totalCost);
+        reservation.setReservStatus(ReservationStatus.BOOKED);
+        reservation.setReservCreatedAt(LocalDateTime.now());
+
+        return reservationRepository.save(reservation);
+    }
+}

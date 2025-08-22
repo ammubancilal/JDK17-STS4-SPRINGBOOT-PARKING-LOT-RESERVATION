@@ -1,0 +1,8 @@
+package com.valcare.parkinglot.service;
+
+import org.springframework.stereotype.Service;
+
+@Service
+public class SlotServiceImpl {
+
+}

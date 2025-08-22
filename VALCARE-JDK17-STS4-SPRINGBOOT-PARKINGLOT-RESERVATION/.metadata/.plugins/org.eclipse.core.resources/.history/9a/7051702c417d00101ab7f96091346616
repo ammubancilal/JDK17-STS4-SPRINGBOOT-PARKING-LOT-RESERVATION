@@ -1,0 +1,11 @@
+package com.valcare.parkinglot.service;
+
+import com.valcare.parkinglot.dto.ReservationRequest;
+import com.valcare.parkinglot.model.Reservation;
+
+public interface ReservationService {
+	 Reservation reserveSlot(ReservationRequest request);
+
+	Reservation reserveSlot(ReservationRequest request);
+
+}

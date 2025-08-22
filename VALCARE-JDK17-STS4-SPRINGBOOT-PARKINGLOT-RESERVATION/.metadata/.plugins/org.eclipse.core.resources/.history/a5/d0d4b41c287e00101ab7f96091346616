@@ -1,0 +1,16 @@
+package com.valcare.parkinglot.service;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+import com.valcare.parkinglot.dto.ReservationRequest;
+import com.valcare.parkinglot.model.Reservation;
+import com.valcare.parkinglot.model.Slot;
+
+public interface ReservationService {
+	 
+
+	Reservation reserveSlot(ReservationRequest request);
+	 List<Slot> getAvailableSlots(LocalDateTime start, LocalDateTime end);
+
+}

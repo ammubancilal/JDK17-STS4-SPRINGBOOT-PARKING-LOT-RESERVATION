@@ -1,0 +1,74 @@
+package com.valcare.parkinglot.service;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.valcare.parkinglot.model.Slot;
+import com.valcare.parkinglot.repository.SlotRepository;
+
+@Service
+public class SlotServiceImpl  implements SlotService{
+	
+	
+	private final SlotRepository slotRepository;
+	
+	@Autowired
+    public SlotServiceImpl(SlotRepository slotRepository) {
+        this.slotRepository = slotRepository;
+    }
+   
+	//Create new Slot
+	@Override
+	public Slot createSlot(Slot slot) {
+		 return slotRepository.save(slot);
+	}
+   
+	//update the existing slot by id
+	@Override
+	public Slot updateSlot(Long slotId, Slot slotDetails) {
+		 Slot slot = slotRepository.findById(slotId)
+	                .orElseThrow(() -> new RuntimeException("Slot not found with id " + slotId));
+
+	        slot.setSlotNumber(slotDetails.getSlotNumber());
+	        slot.setSlotVehicleType(slotDetails.getSlotVehicleType());
+	        slot.setSlotIsActive(slotDetails.getSlotIsActive());
+	        slot.setFloor(slotDetails.getFloor());
+
+	        return slotRepository.save(slot);
+	}
+   
+	
+	//Delete the slot by Id
+	@Override
+	public void deleteSlot(Long slotId) {
+		 Slot slot = slotRepository.findById(slotId)
+	                .orElseThrow(() -> new RuntimeException("Slot not found with id " + slotId));
+	        slotRepository.delete(slot);
+		
+	}
+  
+	//Get the Slot details by id
+	@Override
+	public Optional<Slot> getSlotById(Long slotId) {
+		 return slotRepository.findById(slotId);
+	}
+    
+	
+	//Get the list of slots
+	@Override
+	public List<Slot> getAllSlots() {
+		 return slotRepository.findAll();
+	}
+	
+	
+    //List the available slots by checking slot active status
+	@Override
+    public List<Slot> getAvailableSlots(LocalDateTime requestedStart, LocalDateTime requestedEnd) {
+        return slotRepository.findAvailableSlots(requestedStart, requestedEnd);
+    }
+
+}

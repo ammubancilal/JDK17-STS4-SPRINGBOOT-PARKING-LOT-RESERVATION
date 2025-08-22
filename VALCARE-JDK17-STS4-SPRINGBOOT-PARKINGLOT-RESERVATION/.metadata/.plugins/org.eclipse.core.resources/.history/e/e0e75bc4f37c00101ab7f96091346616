@@ -1,0 +1,61 @@
+package com.valcare.parkinglot.service;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.valcare.parkinglot.model.Slot;
+import com.valcare.parkinglot.repository.SlotRepository;
+
+@Service
+public class SlotServiceImpl  implements SlotService{
+	
+	
+	private final SlotRepository slotRepository;
+	
+	@Autowired
+    public SlotServiceImpl(SlotRepository slotRepository) {
+        this.slotRepository = slotRepository;
+    }
+
+	@Override
+	public Slot createSlot(Slot slot) {
+		 return slotRepository.save(slot);
+	}
+
+	@Override
+	public Slot updateSlot(Long slotId, Slot slotDetails) {
+		 Slot slot = slotRepository.findById(slotId)
+	                .orElseThrow(() -> new RuntimeException("Slot not found with id " + slotId));
+
+	        slot.setSlotNumber(slotDetails.getSlotNumber());
+	        slot.setSlotVehicleType(slotDetails.getSlotVehicleType());
+	        slot.setSlotIsActive(slotDetails.getSlotIsActive());
+	        slot.setFloor(slotDetails.getFloor());
+
+	        return slotRepository.save(slot);
+	}
+
+	@Override
+	public void deleteSlot(Long slotId) {
+		 Slot slot = slotRepository.findById(slotId)
+	                .orElseThrow(() -> new RuntimeException("Slot not found with id " + slotId));
+	        slotRepository.delete(slot);
+		
+	}
+
+	@Override
+	public Optional<Slot> getSlotById(Long slotId) {
+		// TODO Auto-generated method stub
+		return Optional.empty();
+	}
+
+	@Override
+	public List<Slot> getAllSlots() {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+}

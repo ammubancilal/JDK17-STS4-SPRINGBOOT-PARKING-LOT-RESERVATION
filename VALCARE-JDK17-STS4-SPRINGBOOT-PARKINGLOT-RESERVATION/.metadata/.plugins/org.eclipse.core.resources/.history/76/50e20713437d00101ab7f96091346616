@@ -1,0 +1,5 @@
+package com.valcare.parkinglot.service;
+
+public class VehicleTypeServiceImpl  implements VehicleTypeService {
+
+}
